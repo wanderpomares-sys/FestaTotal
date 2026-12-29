@@ -1,4 +1,4 @@
--- Festa Total: tabelas (prefixo ft_) no projeto compartilhado.
+-- Mais Festa: tabelas (prefixo ft_) no projeto compartilhado.
 -- Segurança: RLS ligado em todas as tabelas e nenhuma política de leitura/escrita direta.
 -- Todo acesso passa pelas funções ft_* (security definer), que conferem quem é a pessoa e o papel dela na festa.
 

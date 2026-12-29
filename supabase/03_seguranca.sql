@@ -235,14 +235,14 @@ drop function if exists public.ft_comprar_kit(uuid, uuid, text);
 create or replace function public.ft_fazer_pedido(p_festa uuid, p_barraca uuid, p_itens jsonb, p_chave uuid) returns uuid
 language plpgsql security definer set search_path=public as $$
 begin
-  if public.ft_membro(p_festa).user_id is null then raise exception 'Você não faz parte desta festa'; end if;
+  if (public.ft_membro(p_festa)).user_id is null then raise exception 'Você não faz parte desta festa'; end if;
   return public.ft__criar_pedido(p_festa, auth.uid(), p_barraca, p_itens, 'saldo', p_chave);
 end $$;
 
 create or replace function public.ft_comprar_kit(p_festa uuid, p_kit uuid, p_chave uuid) returns uuid
 language plpgsql security definer set search_path=public as $$
 begin
-  if public.ft_membro(p_festa).user_id is null then raise exception 'Você não faz parte desta festa'; end if;
+  if (public.ft_membro(p_festa)).user_id is null then raise exception 'Você não faz parte desta festa'; end if;
   return public.ft__criar_voucher(p_festa, auth.uid(), p_kit, 'saldo', p_chave);
 end $$;
 

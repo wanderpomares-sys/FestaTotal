@@ -1,4 +1,4 @@
--- Festa Total: funções (todas security definer, conferem auth.uid() e o papel na festa).
+-- Mais Festa: funções (todas security definer, conferem auth.uid() e o papel na festa).
 
 create or replace function public.ft_codigo(n int) returns text language sql volatile set search_path=public as $$
   select string_agg(substr('ABCDEFGHJKMNPQRSTUVWXYZ23456789', 1 + floor(random()*31)::int, 1), '') from generate_series(1,n)
