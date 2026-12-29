@@ -397,10 +397,12 @@ const manual=()=>!!(E&&E.festa&&E.festa.receber&&E.festa.receber.provedor==='man
 V.pix=()=>{const p=R.p;const cartao=p.forma==='cartao';setA(cartao?'#2453c7':'#0b7a4b');
  return head(cartao?'Pagar no cartão':'Pagar no Pix',esc(p.titulo))+`<main>
  <div class="card center"><div class="mut sm b">Valor</div><div class="big" style="color:var(--a)">${R$(p.valor)}</div>
-  ${p.manual?`<div class="card tint" style="margin:14px 0 0;text-align:left"><div class="mut sm b">Chave Pix da festa</div><div class="b" style="font-size:20px;word-break:break-all;margin:4px 0 10px">${esc(p.chave_pix||'')}</div><button class="btn sec" data-a="copiar" data-t="${esc(p.chave_pix||'')}">${ic('copy')}Copiar chave</button></div>`:
+  ${p.mp?`<div style="margin:14px 0 0">${p.link?`<a class="btn" style="--a:#009ee3" href="${esc(p.link)}" data-a="mpIr">${ic('lock')}Pagar no Mercado Pago</a><p class="sm mut" style="margin:8px 0 0">${cartao?'Abre a página segura do Mercado Pago para cartão de crédito ou débito. O Mais Festa nunca vê o número do cartão.':'Abre a página segura do Mercado Pago com o QR e o copia e cola do Pix.'}</p>`:p.mperro?`<div class="banner off">${ic('x')}<div>${esc(p.mperro)}</div></div>`:`<p class="mut">Preparando o pagamento seguro…</p>`}</div>`:
+  p.manual?`<div class="card tint" style="margin:14px 0 0;text-align:left"><div class="mut sm b">Chave Pix da festa</div><div class="b" style="font-size:20px;word-break:break-all;margin:4px 0 10px">${esc(p.chave_pix||'')}</div><button class="btn sec" data-a="copiar" data-t="${esc(p.chave_pix||'')}">${ic('copy')}Copiar chave</button></div>`:
   `<div style="margin:14px auto;width:200px;height:200px;border-radius:16px;border:3px dashed var(--line);display:grid;place-items:center;color:var(--mut);padding:16px">${ic(cartao?'card':'pix','width:44px;height:44px')}<span class="sm">${cartao?'A tela segura do Mercado Pago abre aqui quando a conta da festa estiver conectada. Você digita o cartão lá; o app nunca vê o número.':'O QR do Pix aparece aqui quando o pagamento for ligado'}</span></div>`}
  </div>
  ${p.manual?`<div class="banner off">${ic('clock')}<div>Pague exatamente ${R$(p.valor)} nesta chave. A equipe da festa confere e o crédito entra sozinho aqui, sem você fazer mais nada.</div></div>`:
+ p.mp&&p.modo!=='real'?`<div class="banner off">${ic('clock')}<div>Fase de teste: o pagamento abre no ambiente de teste do Mercado Pago e nenhum dinheiro é cobrado. O crédito entra sozinho quando o Mercado Pago avisar, ou pelo botão de teste abaixo.</div></div>`:
  p.modo==='real'?`<div class="banner">${ic('clock')}<div>Aguardando a confirmação do banco. O crédito entra sozinho quando o pagamento for confirmado.</div></div>`:`<div class="banner off">${ic('clock')}<div>Fase de teste: ${cartao?'o cartão':'o Pix'} ainda é simulado e nenhum dinheiro é cobrado. O botão abaixo faz o papel do banco confirmando o pagamento.</div></div>`}
  <p class="note">${ic('lock','width:18px;height:18px')}Cobrança ${esc((p.txid||'').slice(-6))} · vale até ${new Date(p.expira).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}. O valor é calculado pelo servidor e o crédito só entra com o pagamento confirmado.</p>
 </main>${p.modo==='real'||p.manual?'':`<div class="sticky"><button class="btn ok" data-a="pixPago">${ic('check')}Confirmar pagamento (teste)</button></div>`}`};
@@ -591,8 +593,7 @@ V.oReceber=()=>{setA(AREA.receber);const r=R.p.r||{};const prov=tmp.rcv||r.prove
    ok?'':`<div class="grid2"><a class="btn sec" style="min-height:48px;font-size:16px" href="https://www.mercadopago.com.br" target="_blank" rel="noopener">${ic('link')}Abrir o Mercado Pago</a><button class="btn" style="min-height:48px;font-size:16px" data-a="temConta" ${r.tem_conta?'disabled':''}>${ic('check')}${r.tem_conta?'Já tenho':'Já tenho conta'}</button></div>`)}
  ${passo(2,ok,'Conecte a conta ao Mais Festa',ok?`Conectada${r.conta_nome?': '+esc(r.conta_nome):''}. Você entrou no Mercado Pago e autorizou; o Mais Festa nunca vê a sua senha.`:'Toque no botão, entre na sua conta Mercado Pago e toque em Autorizar. Você volta para cá sozinho.',
    ok?`<button class="mini" style="--a:#5d6b7a" data-a="desconectar">${ic('trash')}Desconectar</button>`:(liga?`<button class="btn" data-a="conectarMP" ${r.tem_conta?'':'disabled'}>${ic('lock')}Conectar Mercado Pago</button>`:`<div class="banner off">${ic('clock')}<div>A conexão com o Mercado Pago ainda está sendo ativada no Mais Festa. Assim que estiver pronta, este botão aparece aqui.</div></div>`))}
- ${passo(3,r.status==='teste_ok','Faça um Pix de teste','Com a conta conectada, gere um Pix de R$ 1,00 e pague do seu banco para ver o dinheiro cair.',
-   ok?`<button class="btn sec" disabled>${ic('pix')}Pix de teste de R$ 1,00</button><p class="sm mut" style="margin:6px 0 0">Disponível quando o modo de teste do Mercado Pago estiver ligado.</p>`:'')}`;
+ ${passo(3,r.status==='teste_ok','Faça um pagamento de teste','No app do visitante, carregue um crédito com Pix ou cartão. Abre a página de teste do Mercado Pago e ninguém é cobrado. Até a conta da festa ser conectada, o teste usa uma conta de teste do Mercado Pago.','')}`;
  const man=`${passo(1,!!r.chave_pix&&r.provedor==='manual','Informe a chave Pix da festa','É a chave da conta que recebe: CPF, CNPJ, e-mail, celular ou chave aleatória. Os visitantes pagam nela pelo celular.',
    `<input class="in" id="chpix" placeholder="Chave Pix" value="${esc(r.chave_pix||'')}" style="min-height:48px;font-size:16px"><button class="btn" style="margin-top:8px;min-height:48px;font-size:16px" data-a="salvarChave">${ic('check')}Salvar chave</button>`)}
  ${passo(2,false,'Use a maquininha que você já tem','No caixa da festa, o cliente paga no cartão na sua maquininha, de qualquer banco.','')}
@@ -793,6 +794,9 @@ async function abrirBarr(fid){await carregar(fid);const st=[{v:'start',p:{}},{v:
  if(E.me.papel==='organizador'){home('bEscolhe',{},st);return}
  if(E.me.papel!=='barraca'){toast(`${ic('x')}<b>Você não faz parte de nenhuma barraca desta festa</b>`,'info');return}
  BAR=E.me.barraca_id;home(E.me.aprovado?'bFila':'bAguarda',{},st)}
+async function voltarMP(){let v=null;try{v=JSON.parse(localStorage.getItem('mf_volta')||'null')}catch(e){}localStorage.removeItem('mf_volta');
+ if(!v||Date.now()-v.t>3600e3)return false;await carregar(v.fid);H=[{v:'start',p:{}},{v:'vEntrar',p:{}},{v:'vHome',p:{}}];R={v:'pix',p:{...v.p,voltou:true}};draw(true);
+ const s=await rpc('ft_pix_status',{p_pix:v.p.id});if(s.status==='pago')return pixFim(R.p,s.resultado),true;esperarPix();return true}
 async function tratarPendente(){const p=pend();localStorage.removeItem('ft_pend');if(!p)return false;
  if(p.t==='f'){const fid=await rpc('ft_entrar_visitante',{p_codigo:p.v,p_nome:''});await listar();await abrirVisitante(fid);return true}
  if(p.t==='c'){const info=await rpc('ft_info_convite',{p_convite:p.v});if(!info)throw new Error('Convite da barraca não encontrado');tmp.convite=p.v;home('bNome',{info},[{v:'start',p:{}},{v:'bEntrar',p:{}}]);return true}
@@ -831,6 +835,7 @@ const A={
  cxCancelar:async()=>{if(!confirm('Cancelar esta cobrança? Nada foi liberado.'))return;await rpc('ft_caixa_cancelar',{p_op:R.p.id});CXT=0;cx={};toast(`${ic('x')}<b>Cobrança cancelada</b>`,'info');home('oCaixa',{},H.slice(0,2))},
  pixConferir:async(d)=>{await rpc('ft_pix_conferir',{p_pix:d.id});CXT=0;await atualizarCx(true);toast(`${ic('check')}<b>Pix confirmado. O crédito entrou para o cliente.</b>`);draw()},
  imprimir:()=>window.print(),
+ mpIr:()=>{try{localStorage.setItem('mf_volta',JSON.stringify({fid:FID,p:R.p,t:Date.now()}))}catch(e){}},
  meuQR:async()=>{const code=await rpc('ft_meu_qr',{p_festa:FID});go('vMeuQR',{code})},
  cartaoCredito:()=>abrirPix('credito',{valor:tmp.valor},'Crédito para '+E.festa.nome,{},'cartao'),
  escolherProv:async(d)=>{if(d.k==='manual'){tmp.rcv='manual';draw();return}await rpc('ft_receber_provedor',{p_festa:FID,p_provedor:d.k,p_chave_pix:null});tmp.rcv=null;R.p.r=await rpc('ft_receber_estado',{p_festa:FID});draw()},
@@ -884,7 +889,13 @@ async function enviarPedido(bid){const b=Bx(bid);const itens=carrinho(b).map(x=>
  H=H.slice(0,2);H.push({v:'vHome',p:{}});R={v:'vSenha',p:{id}};draw(true)}
 async function abrirPix(fim,dados,titulo,extra={},forma='pix'){const ck=forma+fim+JSON.stringify(dados);CH[ck]=CH[ck]||chave();
  const c=await rpc('ft_cobranca_criar',{p_festa:FID,p_fim:fim,p_dados:dados,p_chave:CH[ck],p_forma:forma});
- go('pix',{...extra,id:c.id,valor:+c.valor,txid:c.txid,expira:c.expira_em,modo:c.modo,forma:c.forma||forma,manual:!!c.manual,chave_pix:c.chave_pix,fim,titulo,ck});if(c.modo==='real'||c.manual)esperarPix()}
+ go('pix',{...extra,id:c.id,valor:+c.valor,txid:c.txid,expira:c.expira_em,modo:c.modo,forma:c.forma||forma,manual:!!c.manual,chave_pix:c.chave_pix,mp:!!c.mp,mpf:c.mp_funcao,fim,titulo,ck});
+ if(c.mp)prepararMP(R.p);if(c.modo==='real'||c.manual||c.mp)esperarPix()}
+/* Mercado Pago: o servidor cria a página segura (Pix ou cartão); o app só abre o link e espera o aviso do banco */
+async function prepararMP(p){try{const {data:{session}}=await SB.auth.getSession();
+ const r=await fetch(p.mpf+'?acao=cobrar',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+(session?session.access_token:''),apikey:SBK},body:JSON.stringify({pix:p.id})});
+ const j=await r.json();if(!r.ok||!j.link)throw new Error(j.erro||'Não deu para abrir o pagamento');if(R.p===p){p.link=j.link;p.mpteste=!!j.teste;draw()}}
+ catch(e){if(R.p===p){p.mperro=e.message;draw()}}}
 async function pixFim(p,r){delete CH[p.ck];if(r.aviso)toast(`${ic('clock')}<div>${esc(r.aviso)}</div>`,'info');
  if(r.fim==='credito'){tmp={};await carregar(FID);home('ok',{titulo:R$(p.valor)+' liberados',sub:'Seu crédito agora é '+R$(+r.saldo)+'. Vale em qualquer barraca.',cor:'#0b7a4b'},H.slice(0,2))}
  else if(r.fim==='pedido'){if(p.b)delete cart[p.b];await carregar(FID);H=H.slice(0,2);H.push({v:'vHome',p:{}});R={v:'vSenha',p:{id:r.pedido_id}};draw(true)}
@@ -932,7 +943,8 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 /* ================= INÍCIO ================= */
 async function boot(){
  const q=new URLSearchParams(location.search);const f=q.get('f'),c=q.get('c');
- if(q.get('mp'))setTimeout(()=>toast(q.get('mp')==='ok'?'Conta Mercado Pago conectada':'Não deu para conectar o Mercado Pago. Tente de novo.'),800);
+ const volta=q.get('mp')==='volta';if(q.get('mp')&&!volta)setTimeout(()=>toast(q.get('mp')==='ok'?'Conta Mercado Pago conectada':'Não deu para conectar o Mercado Pago. Tente de novo.'),800);
+ if(q.get('mp'))history.replaceState(null,'',location.pathname);
  if(f)localStorage.setItem('ft_pend',JSON.stringify({t:'f',v:f}));
  if(c)localStorage.setItem('ft_pend',JSON.stringify({t:'c',v:c}));
  if(f||c)history.replaceState(null,'',location.pathname);
@@ -943,7 +955,7 @@ async function boot(){
  SB.auth.onAuthStateChange((ev,s)=>{USER=s?s.user:null});
  try{history.replaceState({n:0},'')}catch(e){}
  if(!USER){home('login');return}
- try{await listar();if(await tratarPendente())return}catch(e){erro(e)}
+ try{await listar();if(volta&&await voltarMP())return;if(await tratarPendente())return}catch(e){erro(e)}
  home('start');
  enviarPendentes();
 }
