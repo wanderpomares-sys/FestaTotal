@@ -1,4 +1,4 @@
-# Festa Total
+# Mais Festa
 
 App para vender nas barracas de festas e eventos (quermesse, festa de igreja católica ou evangélica, motoclube, encontro de carros antigos, clube) sem fila de fichinha.
 

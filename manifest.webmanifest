@@ -1,6 +1,6 @@
 {
-  "name": "Festa Total",
-  "short_name": "Festa Total",
+  "name": "Mais Festa",
+  "short_name": "Mais Festa",
   "description": "Venda nas barracas da festa sem fila de fichinha: crédito, pedidos com senha e QR, kits e caixa.",
   "lang": "pt-BR",
   "start_url": "./",

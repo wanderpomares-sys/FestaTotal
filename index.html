@@ -3,17 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Festa Total</title>
-<meta name="claude:search" content="Festa Total, app de vendas para festas com barracas, como quermesse, festa de igreja, encontro de motoclube ou de carros antigos. O visitante carrega crédito por Pix, compra kits com voucher em QR e faz pedidos nas barracas com senha grande. A organização cria a festa a partir de modelos, define preços, acompanha a fila de cada barraca e um painel de vendas ao vivo.">
+<title>Mais Festa: menos fila, mais festa</title>
+<meta name="claude:search" content="Mais Festa, app de vendas para festas com barracas, como quermesse, festa de igreja, encontro de motoclube ou de carros antigos. O visitante carrega crédito por Pix, compra kits com voucher em QR e faz pedidos nas barracas com senha grande. A organização cria a festa a partir de modelos, define preços, acompanha a fila de cada barraca e um painel de vendas ao vivo.">
 <meta name="theme-color" content="#071a33">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="description" content="Mais Festa: venda nas barracas da festa sem fila de fichinha. Crédito por Pix, pedido com senha e QR, kits e caixa por barraca. Para quermesse, festa de igreja, motoclube, carros antigos e clube.">
+<link rel="canonical" href="https://www.maisfesta.com.br/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mais Festa">
+<meta property="og:title" content="Mais Festa: menos fila, mais festa">
+<meta property="og:description" content="Venda nas barracas da festa sem fila de fichinha: crédito por Pix, pedido com senha e QR, kits e caixa por barraca.">
+<meta property="og:url" content="https://www.maisfesta.com.br/">
+<meta property="og:image" content="https://www.maisfesta.com.br/previa.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Mais Festa: menos fila, mais festa">
+<meta name="twitter:description" content="Venda nas barracas da festa sem fila de fichinha.">
+<meta name="twitter:image" content="https://www.maisfesta.com.br/previa.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* Visual: noite azul-marinho com dourado (versão do Muse). Estrutura e fluxos: protótipo do Festa Total.
+/* Visual: noite azul-marinho com dourado (versão do Muse). Estrutura e fluxos: protótipo do Mais Festa.
    Psicologia das cores: marinho = confiança (fundo); dourado = alegria e destaque; cada área com cor própria.
    Sem rosa, roxo ou lilás. */
 :root{color-scheme:dark;
@@ -135,7 +151,7 @@ label.lb{font-weight:800;font-size:15px;margin:6px 0 -6px}
 </style>
 </head>
 <body>
-<div id="app"><main><p>Carregando o Festa Total…</p></main></div>
+<div id="app"><main><p>Carregando o Mais Festa…</p></main></div>
 <div id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
@@ -312,7 +328,7 @@ const AREA={painel:'#0E7490',obarracas:'#d9540c',caixa:'#0b7a4b',portaria:'#a86b
 function setA(c){document.getElementById('app').style.setProperty('--a',c);document.querySelector('meta[name=theme-color]').content=c}
 const nomeUser=()=>USER?(USER.user_metadata?.full_name||USER.user_metadata?.name||USER.email||''):'';
 const flags=()=>`<svg class="flags" viewBox="0 0 480 52" preserveAspectRatio="none" aria-hidden="true"><path d="M0 6 Q120 26 240 8 T480 6" fill="none" stroke="rgba(255,226,160,.55)" stroke-width="2"/>${Array.from({length:16},(_,i)=>{const x=i*30+8,y=6+(i%8<4?i%4*3.5:(4-i%4)*3.5);const c=['#ffb81c','#f06414','#d63a2f','#1e6fb8','#12a15c'][i%5];return `<path d="M${x} ${y} L${x+22} ${y} L${x+11} ${y+22} Z" fill="${c}"/>`}).join('')}</svg>`;
-const marca=()=>`<div class="brand"><div style="width:56px;height:56px;border-radius:18px;background:linear-gradient(180deg,#ffd45e,#f2a20c);display:grid;place-items:center;box-shadow:0 3px 0 #b87700,0 10px 22px rgba(0,0,0,.35);color:#3b2a00">${ic('bandeira','width:34px;height:34px')}</div><div><b>Festa <span>Total</span></b><small>Vender na festa sem fila de fichinha</small></div></div>`;
+const marca=()=>`<div class="brand"><img src="icon-192.png" alt="" width="56" height="56" style="width:56px;height:56px;border-radius:16px;box-shadow:0 0 0 1px rgba(255,184,28,.45),0 10px 22px rgba(0,0,0,.35);flex:none"><div><b><span>Mais</span>Festa</b><small>Menos fila, mais festa</small></div></div>`;
 
 /* ================= TELAS ================= */
 const V={};
@@ -702,7 +718,7 @@ const A={
  kitSaldo:async(d)=>{const id=await rpc('ft_comprar_kit',{p_festa:FID,p_kit:d.id,p_pago:'saldo'});await carregar(FID);H=H.slice(0,2);H.push({v:'vHome',p:{}});R={v:'vVoucher',p:{id}};draw(true)},
  sobra:async()=>{await rpc('ft_pedir_sobra',{p_festa:FID});await carregar(FID);draw()},
  copiar:async(d)=>{try{await navigator.clipboard.writeText(d.t)}catch(e){}toast(`${ic('copy')}<div><b>Copiado</b><br><span class="sm">${esc(d.t)}</span></div>`,'info')},
- compart:async(d)=>{if(navigator.share){try{await navigator.share({title:d.n||'Festa Total',text:(d.n?d.n+': ':'')+d.t,url:d.t});return}catch(e){if(e.name==='AbortError')return}}
+ compart:async(d)=>{if(navigator.share){try{await navigator.share({title:d.n||'Mais Festa',text:(d.n?d.n+': ':'')+d.t,url:d.t});return}catch(e){if(e.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(d.t)}catch(e){}toast(`${ic('copy')}<div><b>Link copiado</b><br><span class="sm">Cole no WhatsApp para enviar.</span></div>`,'info')},
  /* organização */
  novaFesta:()=>{wiz=null;go('cModelo')},
@@ -762,7 +778,7 @@ const ehMovel=()=>/Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(navigator.userA
 const instalado=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const ehIOS=()=>/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
 function instalarHTML(){if(!ehMovel()||instalado())return '';if(!promptInst&&!ehIOS())return '';
- return `<button class="inst" style="display:flex" data-a="instalar">${ic('plus','width:22px;height:22px;flex:none')}<span>${ehIOS()?'Instalar no iPhone: toque em Compartilhar e depois em Adicionar à Tela de Início':'Instalar o Festa Total no celular'}</span></button>`}
+ return `<button class="inst" style="display:flex" data-a="instalar">${ic('plus','width:22px;height:22px;flex:none')}<span>${ehIOS()?'Instalar no iPhone: toque em Compartilhar e depois em Adicionar à Tela de Início':'Instalar o Mais Festa no celular'}</span></button>`}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptInst=e;if(R.v==='start')redrawSoft()});
 addEventListener('appinstalled',()=>{promptInst=null;if(R.v==='start')redrawSoft()});
 A.instalar=async()=>{if(promptInst){promptInst.prompt();await promptInst.userChoice;promptInst=null;redrawSoft()}else toast(`${ic('share')}<div>No iPhone, toque em <b>Compartilhar</b> e depois em <b>Adicionar à Tela de Início</b>.</div>`,'info')};
