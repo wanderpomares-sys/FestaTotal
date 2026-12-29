@@ -147,6 +147,7 @@ label.lb{font-weight:800;font-size:15px;margin:6px 0 -6px}
 .pillq{display:inline-block;background:linear-gradient(180deg,#ffe08a,#f2b53a);color:#3b2a00;font-size:11.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;padding:3px 10px;border-radius:99px;border:1px solid #d9a93a}
 .wallet{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .mini{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;border-radius:14px;background:linear-gradient(180deg,color-mix(in srgb,var(--a) 82%,#fff),var(--a));color:#fff;font-weight:800;box-shadow:0 3px 0 color-mix(in srgb,var(--a) 55%,#000);flex:none}
+@media print{header,nav,.sticky,.btn,.mini,.toast,#toast{display:none!important}body,#app,main{background:#fff!important}main>*:not(.imprimir){display:none!important}.imprimir{display:block!important;border:2px solid #000;box-shadow:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -172,6 +173,7 @@ const P={
  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
  bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
  chart:'<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',
+ card:'<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/>',
  cash:'<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v.01M18 14.5v.01"/>',
  users:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.3 6-5.3s5.4 1.9 6 5.3"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16.5 14.3c2.4.2 4 1.7 4.5 4.7"/>',
  door:'<path d="M5 21V4.5L15 3v18"/><path d="M15 5h4v16"/><path d="M3 21h18"/><path d="M11.5 12.5v.5"/>',
@@ -388,16 +390,20 @@ V.vValor=()=>{setA('#0b7a4b');const v=tmp.valor||0;
  <div class="grid2" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[20,30,50,80,100,150].map(x=>`<button class="btn ${v===x?'':'sec'}" style="min-height:56px;font-size:18px" data-a="valor" data-n="${x}">${R$(x).replace(',00','')}</button>`).join('')}</div>
  <label class="lb" for="vl">Ou digite outro valor</label>
  <input class="in" id="vl" inputmode="decimal" placeholder="Ex.: 45" value="${esc(tmp.valorTxt||'')}">
-</main><div class="sticky"><button class="btn" data-a="pixCredito" ${v>=5?'':'disabled'}>${ic('pix')}Pagar ${R$(v)} no Pix</button></div>`};
+ ${manual()?`<p class="note">${ic('card','width:18px;height:18px')}Quer pagar no cartão? Vá ao caixa da festa e mostre o seu QR, na Carteira.</p>`:''}
+</main><div class="sticky list"><button class="btn" data-a="pixCredito" ${v>=5?'':'disabled'}>${ic('pix')}Pagar ${R$(v)} no Pix</button>${manual()?'':`<button class="btn sec" style="--a:#2453c7" data-a="cartaoCredito" ${v>=5?'':'disabled'}>${ic('card')}Pagar ${R$(v)} no cartão</button>`}</div>`};
+const manual=()=>!!(E&&E.festa&&E.festa.receber&&E.festa.receber.provedor==='manual');
 
-V.pix=()=>{setA('#0b7a4b');const p=R.p;
- return head('Pagar no Pix',esc(p.titulo))+`<main>
+V.pix=()=>{const p=R.p;const cartao=p.forma==='cartao';setA(cartao?'#2453c7':'#0b7a4b');
+ return head(cartao?'Pagar no cartão':'Pagar no Pix',esc(p.titulo))+`<main>
  <div class="card center"><div class="mut sm b">Valor</div><div class="big" style="color:var(--a)">${R$(p.valor)}</div>
-  <div style="margin:14px auto;width:200px;height:200px;border-radius:16px;border:3px dashed var(--line);display:grid;place-items:center;color:var(--mut);padding:16px">${ic('pix','width:44px;height:44px')}<span class="sm">O QR do Pix aparece aqui quando o pagamento for ligado</span></div>
+  ${p.manual?`<div class="card tint" style="margin:14px 0 0;text-align:left"><div class="mut sm b">Chave Pix da festa</div><div class="b" style="font-size:20px;word-break:break-all;margin:4px 0 10px">${esc(p.chave_pix||'')}</div><button class="btn sec" data-a="copiar" data-t="${esc(p.chave_pix||'')}">${ic('copy')}Copiar chave</button></div>`:
+  `<div style="margin:14px auto;width:200px;height:200px;border-radius:16px;border:3px dashed var(--line);display:grid;place-items:center;color:var(--mut);padding:16px">${ic(cartao?'card':'pix','width:44px;height:44px')}<span class="sm">${cartao?'A tela segura do Mercado Pago abre aqui quando a conta da festa estiver conectada. Você digita o cartão lá; o app nunca vê o número.':'O QR do Pix aparece aqui quando o pagamento for ligado'}</span></div>`}
  </div>
- ${p.modo==='real'?`<div class="banner">${ic('clock')}<div>Aguardando a confirmação do banco. O crédito entra sozinho quando o pagamento for confirmado.</div></div>`:`<div class="banner off">${ic('clock')}<div>Fase de teste: o Pix ainda é simulado e nenhum dinheiro é cobrado. O botão abaixo faz o papel do banco confirmando o pagamento.</div></div>`}
+ ${p.manual?`<div class="banner off">${ic('clock')}<div>Pague exatamente ${R$(p.valor)} nesta chave. A equipe da festa confere e o crédito entra sozinho aqui, sem você fazer mais nada.</div></div>`:
+ p.modo==='real'?`<div class="banner">${ic('clock')}<div>Aguardando a confirmação do banco. O crédito entra sozinho quando o pagamento for confirmado.</div></div>`:`<div class="banner off">${ic('clock')}<div>Fase de teste: ${cartao?'o cartão':'o Pix'} ainda é simulado e nenhum dinheiro é cobrado. O botão abaixo faz o papel do banco confirmando o pagamento.</div></div>`}
  <p class="note">${ic('lock','width:18px;height:18px')}Cobrança ${esc((p.txid||'').slice(-6))} · vale até ${new Date(p.expira).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}. O valor é calculado pelo servidor e o crédito só entra com o pagamento confirmado.</p>
-</main>${p.modo==='real'?'':`<div class="sticky"><button class="btn ok" data-a="pixPago">${ic('check')}Confirmar pagamento (teste)</button></div>`}`};
+</main>${p.modo==='real'||p.manual?'':`<div class="sticky"><button class="btn ok" data-a="pixPago">${ic('check')}Confirmar pagamento (teste)</button></div>`}`};
 
 V.ok=()=>{setA(R.p.cor||'#0b7a4b');return `<main style="justify-content:center;min-height:100dvh;text-align:center;gap:14px">
  <div style="width:96px;height:96px;border-radius:50%;background:var(--a);color:#fff;display:grid;place-items:center;margin:0 auto">${ic('check','width:54px;height:54px;stroke-width:3')}</div>
@@ -445,7 +451,7 @@ V.vPedidos=()=>{setA('#1e6fb8');const f=festa();const ms=meus().slice().reverse(
 
 V.vCarteira=()=>{setA('#0b7a4b');const f=festa();const ex=E.extrato;const sb=E.sobra;
  return head('Carteira',esc(f.nome),false)+`<main>
- <div class="card tint"><div class="mut sm b">Crédito disponível</div><div class="big" style="color:var(--a);font-size:48px">${R$(saldo())}</div><div style="margin-top:12px"><button class="btn" data-a="go" data-v="vValor">${ic('pix')}Carregar crédito</button></div></div>
+ <div class="card tint"><div class="mut sm b">Crédito disponível</div><div class="big" style="color:var(--a);font-size:48px">${R$(saldo())}</div><div style="margin-top:12px" class="grid2"><button class="btn" data-a="go" data-v="vValor">${ic('pix')}Carregar</button><button class="btn sec" data-a="meuQR">${ic('qr')}QR do caixa</button></div></div>
  <div class="card"><b style="font-size:18px">Sobrou crédito no fim?</b><p class="mut sm" style="margin:4px 0 10px">O que sobrar vira doação para a festa. Se preferir o dinheiro de volta, peça em até ${f.sobraDias} dias depois da festa, sem taxa.</p>
  ${sb?`<div class="banner" style="background:#dff3e8;color:#06512f">${ic('check')}<div>Pedido de devolução ${esc(sb.protocolo)} registrado em ${new Date(sb.t).toLocaleDateString('pt-BR')}. Valor: ${R$(+sb.valor)}. A festa devolve no Pix em até ${f.sobraDias} dias.</div></div>`:
  `<button class="btn sec" data-a="sobra" ${saldo()>0?'':'disabled'}>Quero meu dinheiro de volta</button>`}</div>
@@ -539,15 +545,11 @@ V.oPrecos=()=>{const b=Bx(R.p.b);setA(AREA.obarracas);
  <p class="note">${ic('history','width:18px;height:18px')}A troca de preço fica registrada com o seu nome. Pedidos já pagos não mudam.</p></main>
  <div class="sticky"><button class="btn" data-a="salvarPrecos">${ic('check')}Salvar preços</button></div>`};
 
-V.oCaixa=()=>{const f=festa();setA(AREA.caixa);
- return head('Caixa por barraca',esc(f.nome),true)+`<main><div class="list">${f.barracas.map(b=>{const ps=E.pedidos.filter(o=>o.barracaId===b.id);const ent=ps.filter(o=>o.status==='entregue');const pend=ps.filter(o=>['novo','preparando','pronto'].includes(o.status)).length;const fx=b.caixa_fechado_em;
-  return `<div class="card ${fx?'':'tint'}"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><b style="font-size:18px">${esc(b.nome)}</b><div class="sm mut">${ent.length} entregues${pend?` · ${pend} em aberto`:''}</div></div><div style="text-align:right"><div class="b" style="font-size:20px">${R$(ent.reduce((s,o)=>s+o.total,0))}</div>${fx?`<span class="tag t-ent">${ic('lock','width:14px;height:14px')}Fechado ${hhmm(T(fx))}</span>`:'<span class="tag t-pronto">Aberto</span>'}</div></div>
-  ${fx?`<p class="sm mut" style="margin:8px 0 0">Fechado por ${esc(b.caixa_fechado_por)}.</p>`:`<button class="btn sec" style="margin-top:10px;min-height:50px;font-size:17px" data-a="go" data-v="oFechar" data-b="${b.id}">Fechar caixa da barraca</button>`}</div>`}).join('')}</div></main>${orgTabs('oCaixa')}`};
-
 V.oFechar=()=>{const b=Bx(R.p.b);setA(AREA.caixa);const ps=E.pedidos.filter(o=>o.barracaId===b.id);const ent=ps.filter(o=>o.status==='entregue');const pend=ps.filter(o=>['novo','preparando','pronto'].includes(o.status));
  const porItem={};ent.forEach(o=>o.itens.forEach(i=>{porItem[i.nome]=(porItem[i.nome]||0)+i.qtd}));
  return head('Fechar caixa',esc(b.nome))+`<main>
- <div class="card tint"><div class="mut sm b">Total entregue</div><div class="big" style="color:var(--a)">${R$(ent.reduce((s,o)=>s+o.total,0))}</div><p class="sm mut" style="margin:4px 0 0">${ent.length} pedidos pagos pelo app (crédito ou Pix)</p></div>
+ <div class="card tint"><div class="mut sm b">Total entregue</div><div class="big" style="color:var(--a)">${R$(ent.reduce((s,o)=>s+o.total,0))}</div><p class="sm mut" style="margin:4px 0 0">${ent.length} pedidos entregues</p>
+ ${[['saldo','Crédito do app'],['pix','Pix pelo app'],['cartao','Cartão da festa'],['caixa','Vendido no caixa']].map(([k,l])=>{const L=ent.filter(o=>o.pago===k);return L.length?`<div class="kv"><span>${l} · ${L.length}</span><b>${R$(L.reduce((s,o)=>s+o.total,0))}</b></div>`:''}).join('')}</div>
  <div class="card">${Object.entries(porItem).map(([n,q])=>`<div class="kv"><span>${esc(n)}</span><b>${q}</b></div>`).join('')||'<p class="mut" style="margin:0">Nenhum item entregue.</p>'}</div>
  ${pend.length?`<div class="banner off">${ic('clock')}<div>${pend.length} pedido(s) ainda em aberto. Ao fechar, eles continuam na fila até serem entregues ou vencerem.</div></div>`:''}
 </main><div class="sticky"><button class="btn" data-a="fecharCx">${ic('lock')}Fechar caixa</button></div>`};
@@ -579,20 +581,103 @@ V.oMais=()=>{const f=festa();setA(AREA.mais);const link=linkFesta(E.festa.codigo
  <div class="card">${E.atividades.slice(0,25).map(l=>`<div class="kv"><span><b>${esc(l.quem)}</b><br><span class="sm">${esc(l.acao)}</span></span><span class="sm mut" style="white-space:nowrap">${new Date(l.t).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})} ${hhmm(l.t)}</span></div>`).join('')||'<p class="mut" style="margin:0">Nada registrado ainda.</p>'}</div>
 </main>${orgTabs('oMais')}`};
 
-V.oReceber=()=>{setA(AREA.receber);const r=R.p.r||{};const ok=r.status==='conectado'||r.status==='teste_ok';const liga=!!r.client_id;
+V.oReceber=()=>{setA(AREA.receber);const r=R.p.r||{};const prov=tmp.rcv||r.provedor||'mercadopago';const ok=r.status==='conectado'||r.status==='teste_ok';const liga=!!r.client_id;
  const passo=(n,feito,titulo,txt,botao)=>`<div class="card" style="border-left:6px solid ${feito?'#0b7a4b':'var(--a)'}"><div style="display:flex;gap:12px;align-items:flex-start">
   <div style="width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:${feito?'#0b7a4b':'var(--a)'}">${feito?ic('check','width:20px;height:20px'):n}</div>
   <div style="flex:1"><b style="font-size:18px">${titulo}</b><p class="sm mut" style="margin:4px 0 10px">${txt}</p>${botao||''}</div></div></div>`;
- return head('Recebimentos','O dinheiro cai direto na conta da festa')+`<main>
- <div class="card tint"><b>Como funciona</b><p class="sm" style="margin:6px 0 0">Visitantes pagam com Pix, cartão de crédito ou débito. O valor cai direto na conta Mercado Pago da festa, sem passar por ninguém. O Pix entra na hora; o cartão segue o prazo escolhido na sua conta Mercado Pago.</p></div>
- ${passo(1,r.tem_conta||ok,'Tenha uma conta Mercado Pago','Pode ser a conta de quem organiza (CPF) ou da igreja, clube ou associação (CNPJ). Se ainda não tem, baixe o app Mercado Pago e abra a conta grátis.',
+ const opc=[['mercadopago','Mercado Pago','Automático: o Pix, o cartão no celular e a maquininha confirmam sozinhos',true],['stone','Stone','Em breve',false],['cielo','Cielo','Em breve',false],['pagbank','PagBank','Em breve',false],['sumup','SumUp','Em breve',false],['manual','Qualquer banco','Use a sua chave Pix e a sua maquininha. A equipe confirma cada pagamento com um toque',true]];
+ const escolha=`<h2>Quem recebe o dinheiro da festa?</h2><div class="list">${opc.map(([k,n,t,on])=>`<button class="it" style="${prov===k?'outline:3px solid var(--a);':''}${on?'':'opacity:.55'}" ${on?`data-a="escolherProv" data-k="${k}"`:'disabled'}><div class="ico">${ic(k==='manual'?'wallet':'cash')}</div><div class="tx"><b>${n}</b><span>${t}</span></div>${prov===k?ic('check'):on?'':'<span class="tag">Em breve</span>'}</button>`).join('')}</div>`;
+ const mp=`${passo(1,r.tem_conta||ok,'Tenha uma conta Mercado Pago','Pode ser a conta de quem organiza (CPF) ou da igreja, clube ou associação (CNPJ). Se ainda não tem, baixe o app Mercado Pago e abra a conta grátis.',
    ok?'':`<div class="grid2"><a class="btn sec" style="min-height:48px;font-size:16px" href="https://www.mercadopago.com.br" target="_blank" rel="noopener">${ic('link')}Abrir o Mercado Pago</a><button class="btn" style="min-height:48px;font-size:16px" data-a="temConta" ${r.tem_conta?'disabled':''}>${ic('check')}${r.tem_conta?'Já tenho':'Já tenho conta'}</button></div>`)}
  ${passo(2,ok,'Conecte a conta ao Mais Festa',ok?`Conectada${r.conta_nome?': '+esc(r.conta_nome):''}. Você entrou no Mercado Pago e autorizou; o Mais Festa nunca vê a sua senha.`:'Toque no botão, entre na sua conta Mercado Pago e toque em Autorizar. Você volta para cá sozinho.',
    ok?`<button class="mini" style="--a:#5d6b7a" data-a="desconectar">${ic('trash')}Desconectar</button>`:(liga?`<button class="btn" data-a="conectarMP" ${r.tem_conta?'':'disabled'}>${ic('lock')}Conectar Mercado Pago</button>`:`<div class="banner off">${ic('clock')}<div>A conexão com o Mercado Pago ainda está sendo ativada no Mais Festa. Assim que estiver pronta, este botão aparece aqui.</div></div>`))}
  ${passo(3,r.status==='teste_ok','Faça um Pix de teste','Com a conta conectada, gere um Pix de R$ 1,00 e pague do seu banco para ver o dinheiro cair.',
-   ok?`<button class="btn sec" disabled>${ic('pix')}Pix de teste de R$ 1,00</button><p class="sm mut" style="margin:6px 0 0">Disponível quando o modo de teste do Mercado Pago estiver ligado.</p>`:'')}
- <p class="note">${ic('lock','width:18px;height:18px')}Para desligar, toque em Desconectar aqui ou remova o Mais Festa em Aplicações conectadas, no app Mercado Pago.</p>
+   ok?`<button class="btn sec" disabled>${ic('pix')}Pix de teste de R$ 1,00</button><p class="sm mut" style="margin:6px 0 0">Disponível quando o modo de teste do Mercado Pago estiver ligado.</p>`:'')}`;
+ const man=`${passo(1,!!r.chave_pix&&r.provedor==='manual','Informe a chave Pix da festa','É a chave da conta que recebe: CPF, CNPJ, e-mail, celular ou chave aleatória. Os visitantes pagam nela pelo celular.',
+   `<input class="in" id="chpix" placeholder="Chave Pix" value="${esc(r.chave_pix||'')}" style="min-height:48px;font-size:16px"><button class="btn" style="margin-top:8px;min-height:48px;font-size:16px" data-a="salvarChave">${ic('check')}Salvar chave</button>`)}
+ ${passo(2,false,'Use a maquininha que você já tem','No caixa da festa, o cliente paga no cartão na sua maquininha, de qualquer banco.','')}
+ ${passo(3,false,'Confirme cada pagamento no Caixa','Na aba Caixa, a equipe toca em Pagamento aprovado quando a maquininha aprovar ou o Pix cair. Só então o crédito é liberado.','')}`;
+ return head('Recebimentos','O dinheiro cai direto na conta da festa')+`<main>
+ <div class="card tint"><b>Como funciona</b><p class="sm" style="margin:6px 0 0">Visitantes pagam com Pix, cartão de crédito ou débito, pelo celular ou no caixa da festa. O valor cai direto na conta da festa, sem passar por ninguém.</p></div>
+ ${escolha}${prov==='manual'?man:mp}
+ ${prov==='manual'?'':`<p class="note">${ic('lock','width:18px;height:18px')}Para desligar, toque em Desconectar aqui ou remova o Mais Festa em Aplicações conectadas, no app Mercado Pago.</p>`}
 </main>${orgTabs('oMais')}`};
+
+/* ---------- CAIXA DA FESTA ---------- */
+const FORMAS={dinheiro:['Dinheiro','cash','#0b7a4b'],pix:['Pix','pix','#0E7490'],cartao:['Cartão de crédito ou débito','card','#2453c7']};
+const DESTINOS={cliente:['Crédito no celular do cliente','Lê o QR da carteira do cliente','wallet'],cartao_novo:['Cartão da festa novo','Para quem não tem celular: sai um QR para imprimir','ticket'],
+ cartao:['Recarregar cartão da festa','Lê o QR do cartão e soma o valor','ticket'],item:['Vender item de uma barraca','O cliente leva a senha e retira na barraca','store'],kit:['Vender kit','Sai o voucher do kit na hora','gift']};
+let CXR=null,CXT=0,cx={};
+async function atualizarCx(forcar){if(!forcar&&Date.now()-CXT<8000)return;CXT=Date.now();try{CXR=await rpc('ft_caixa_resumo',{p_festa:FID});if(R.v==='oCaixa')redrawSoft()}catch(e){}}
+const cxTotal=()=>{if(cx.destino==='item'){const b=Bx(cx.barraca);const c=cart['cx']||{};return vendaveis(b).reduce((s,p)=>s+(c[p.id]||0)*p.preco,0)}
+ if(cx.destino==='kit'){const k=E.kits.find(x=>x.id===cx.kit);return k?k.preco:0}return cx.valor||0};
+V.oCaixa=()=>{const f=festa();setA(AREA.caixa);const r=CXR;setTimeout(()=>atualizarCx(),0);
+ const c=(r&&r.caixa)||{},a=(r&&r.app)||{};const linhas=[['Dinheiro no caixa',c.dinheiro],['Pix no caixa',c.pix],['Cartão no caixa',c.cartao],['Pix pelo celular',a.pix],['Cartão pelo celular',a.cartao]];
+ const tot=linhas.reduce((s,x)=>s+(+x[1]||0),0);
+ return head('Caixa',esc(f.nome),true)+`<main>
+ <button class="btn" data-a="cxNovo">${ic('cash')}Atender no caixa</button>
+ ${r&&r.pix_conferir&&r.pix_conferir.length?`<h2>Pix pelo celular para conferir</h2><div class="card tint" style="--a:#0E7490"><p class="sm mut" style="margin:0 0 6px">Confira no extrato do banco e toque em Confirmar. O crédito entra na hora.</p>${r.pix_conferir.map(x=>`<div class="kv"><span>${esc(x.cliente||'Visitante')} · ${R$(+x.valor)}<br><span class="sm mut">Código ${esc(x.txid)} · ${hhmm(T(x.t))}</span></span><button class="mini" style="--a:#0b7a4b" data-a="pixConferir" data-id="${x.id}">${ic('check')}Confirmar</button></div>`).join('')}</div>`:''}
+ ${r&&r.aguardando&&r.aguardando.length?`<h2>Aguardando aprovação</h2><div class="card">${r.aguardando.map(x=>`<div class="kv"><span>${esc(DESTINOS[x.destino][0])} · ${R$(+x.valor)}<br><span class="sm mut">${esc(FORMAS[x.forma][0])} · ${esc(x.quem)}</span></span><button class="mini" data-a="cxAbrir" data-id="${x.id}" data-n="${x.valor}" data-f="${x.forma}" data-d="${x.destino}">Ver</button></div>`).join('')}</div>`:''}
+ <h2>Fechamento do caixa da festa</h2>
+ <div class="card tint">${linhas.map(([l,v])=>`<div class="kv"><span>${l}</span><b>${R$(+v||0)}</b></div>`).join('')}<div class="kv" style="font-size:20px"><b>Total recebido</b><b style="color:var(--a)">${R$(tot)}</b></div>
+ ${r&&r.atendentes&&r.atendentes.length?`<p class="sm mut" style="margin:10px 0 4px">Por atendente</p>${r.atendentes.map(x=>`<div class="kv"><span>${esc(x.nome)} · ${x.qtd} atendimento${x.qtd>1?'s':''}</span><b class="nw">${R$(+x.total)}</b></div>`).join('')}`:''}
+ ${r?'':'<p class="sm mut" style="margin:8px 0 0">Carregando…</p>'}</div>
+ <h2>Caixa por barraca</h2>
+ <div class="list">${f.barracas.map(b=>{const ps=E.pedidos.filter(o=>o.barracaId===b.id);const ent=ps.filter(o=>o.status==='entregue');const pend=ps.filter(o=>['novo','preparando','pronto'].includes(o.status)).length;const fx=b.caixa_fechado_em;
+  return `<div class="card ${fx?'':'tint'}"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><b style="font-size:18px">${esc(b.nome)}</b><div class="sm mut">${ent.length} entregues${pend?` · ${pend} em aberto`:''}</div></div><div style="text-align:right"><div class="b" style="font-size:20px">${R$(ent.reduce((s,o)=>s+o.total,0))}</div>${fx?`<span class="tag t-ent">${ic('lock','width:14px;height:14px')}Fechado ${hhmm(T(fx))}</span>`:'<span class="tag t-pronto">Aberto</span>'}</div></div>
+  ${fx?`<p class="sm mut" style="margin:8px 0 0">Fechado por ${esc(b.caixa_fechado_por)}.</p>`:`<button class="btn sec" style="margin-top:10px;min-height:50px;font-size:17px" data-a="go" data-v="oFechar" data-b="${b.id}">Fechar caixa da barraca</button>`}</div>`}).join('')}</div></main>${orgTabs('oCaixa')}`};
+
+V.oCx1=()=>{setA(AREA.caixa);return head('Atender no caixa','Passo 1 de 3 · O que o cliente quer?')+`<main><div class="list">${Object.entries(DESTINOS).filter(([k])=>k!=='kit'||E.kits.length).map(([k,[t,s,i]])=>`<button class="it" data-a="cxDestino" data-k="${k}"><div class="ico">${ic(i)}</div><div class="tx"><b>${t}</b><span>${s}</span></div>${ic('right')}</button>`).join('')}</div></main>`};
+
+V.oCx2=()=>{setA(AREA.caixa);const d=cx.destino;let corpo='',pode=cxTotal()>0;
+ if(d==='item'&&!cx.barraca){corpo=`<div class="list">${E.barracas.filter(b=>vendaveis(b).length).map(b=>`<button class="it" data-a="cxBarraca" data-id="${b.id}"><div class="ico">${ic(b.icone)}</div><div class="tx"><b>${esc(b.nome)}</b><span>${vendaveis(b).length} itens</span></div>${ic('right')}</button>`).join('')}</div>`;pode=false}
+ else if(d==='item'){const b=Bx(cx.barraca);const c=cart['cx']||{};corpo=`<div class="list">${vendaveis(b).map(p=>`<div class="it"><div class="tx"><b>${esc(p.nome)}</b><span class="price" style="color:var(--a)">${R$(p.preco)}</span></div><div class="qty">${c[p.id]?`<button data-a="qtd" data-b="cx" data-p="${p.id}" data-n="-1" aria-label="Tirar um">${ic('minus')}</button><b>${c[p.id]}</b>`:''}<button class="p" data-a="qtd" data-b="cx" data-p="${p.id}" data-n="1" aria-label="Pôr mais um">${ic('plus')}</button></div></div>`).join('')}</div>`}
+ else if(d==='kit'){corpo=`<div class="list">${E.kits.map(k=>`<button class="it ${cx.kit===k.id?'on':''}" style="${cx.kit===k.id?'outline:3px solid var(--a)':''}" data-a="cxKit" data-id="${k.id}"><div class="ico">${ic('gift')}</div><div class="tx"><b>${esc(k.nome)}</b><span>${esc(k.descricao||'')}</span></div><b class="nw">${R$(k.preco)}</b></button>`).join('')}</div>`}
+ else{const v=cx.valor||0;corpo=`<div class="card tint center"><div class="mut sm b">Valor</div><div class="big" id="cxvv" style="font-size:52px;color:var(--a)">${R$(v)}</div></div>
+  <div class="grid2" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[10,20,30,50,100,150].map(x=>`<button class="btn ${v===x?'':'sec'}" style="min-height:56px;font-size:18px" data-a="cxValor" data-n="${x}">${R$(x).replace(',00','')}</button>`).join('')}</div>
+  <label class="lb" for="cxv">Ou digite outro valor</label><input class="in" id="cxv" inputmode="decimal" placeholder="Ex.: 45" value="${esc(cx.valorTxt||'')}">
+  ${d==='cartao_novo'?`<label class="lb" for="cxn">Nome no cartão (opcional)</label><input class="in" id="cxn" placeholder="Ex.: Dona Maria" value="${esc(cx.nome||'')}">`:''}`}
+ return head(esc(DESTINOS[d][0]),'Passo 2 de 3 · '+(d==='item'?(cx.barraca?esc(Bx(cx.barraca).nome):'Qual barraca?'):d==='kit'?'Qual kit?':'Quanto?'))+`<main>${corpo}</main>
+ <div class="sticky"><button class="btn" data-a="go" data-v="oCx3" ${pode?'':'disabled'} id="cxseg">Continuar · ${R$(cxTotal())}</button></div>`};
+
+V.oCx3=()=>{setA(AREA.caixa);const t=cxTotal();
+ return head('Como o cliente vai pagar?','Passo 3 de 3 · '+R$(t))+`<main><div class="list">${Object.entries(FORMAS).map(([k,[l,i,c]])=>`<button class="it" style="--a:${c}" data-a="cxForma" data-k="${k}"><div class="ico" style="background:${c};color:#fff">${ic(i)}</div><div class="tx"><b>${l}</b><span>${k==='dinheiro'?'Receba o dinheiro e confirme':k==='pix'?'Pix no QR ou na chave do caixa':'Passe na maquininha'}</span></div>${ic('right')}</button>`).join('')}</div>
+ <p class="note">${ic('lock','width:18px;height:18px')}No Pix e no cartão, o crédito só é liberado com o pagamento aprovado.</p></main>`};
+
+V.oCxLer=()=>{setA(AREA.caixa);return head(cx.destino==='cliente'?'Ler QR da carteira':'Ler QR do cartão da festa',R$(cxTotal())+' em '+FORMAS[cx.forma][0])+`<main>${leitor('carteira','Ou digite o código do QR')}</main>`};
+V.oCxQuem=()=>{setA(AREA.caixa);const q=R.p.q;
+ return head('Confira o cliente','')+`<main><div class="card tint center"><div class="ico" style="margin:0 auto 8px;width:56px;height:56px">${ic(q.tipo==='cartao'?'ticket':'wallet')}</div><b style="font-size:22px">${esc(q.nome)}</b><p class="sm mut" style="margin:4px 0 0">${q.tipo==='cartao'?'Cartão da festa':'Carteira no celular'} · saldo agora ${R$(+q.saldo)}</p></div>
+ <div class="card"><div class="kv"><span>Vai entrar</span><b style="color:var(--a)">${R$(cxTotal())}</b></div><div class="kv"><span>Pagamento</span><b>${FORMAS[cx.forma][0]}</b></div></div></main>
+ <div class="sticky"><button class="btn" data-a="cxEnviar">${ic('check')}Confirmar ${R$(cxTotal())}</button></div>`};
+
+V.oCxAguarda=()=>{const p=R.p;const fm=FORMAS[p.forma];setA(fm[2]);
+ return head('Aguardando o pagamento',fm[0]+' · '+DESTINOS[p.destino][0])+`<main>
+ <div class="card tint center"><div class="mut sm b">Cobrar do cliente</div><div class="big" style="color:var(--a);font-size:52px">${R$(+p.valor)}</div></div>
+ ${p.automatico?`<div class="banner">${ic('clock')}<div>A maquininha confirma sozinha. Assim que aprovar, o crédito é liberado.</div></div>`:
+ `<div class="banner off">${ic('clock')}<div>${p.forma==='pix'?'Mostre o QR ou a chave Pix do caixa. Quando o Pix cair, toque em Pagamento aprovado.':'Passe o valor na maquininha. Quando aparecer aprovado, toque em Pagamento aprovado.'}</div></div>`}
+ <p class="note">${ic('lock','width:18px;height:18px')}Nada é liberado antes da aprovação. Cada confirmação fica registrada com o seu nome.</p></main>
+ <div class="sticky list">${p.automatico&&p.modo!=='teste'?'':`<button class="btn ok" data-a="cxConfirmar">${ic('check')}${p.automatico?'Simular aprovação (teste)':'Pagamento aprovado'}</button>`}<button class="btn sec" style="--a:#c8321f" data-a="cxCancelar">Cancelar cobrança</button></div>`};
+
+V.oCxOk=()=>{const r=R.p.r;setA('#0b7a4b');let corpo='';
+ if(r.destino==='cliente')corpo=`<h2>${R$(+R.p.valor)} na carteira de ${esc(r.nome)}</h2><p class="mut">Saldo agora: ${R$(+r.saldo)}. Já dá para comprar nas barracas.</p>`;
+ else if(r.destino==='cartao')corpo=`<div class="card center imprimir"><b style="font-size:20px">${esc(E.festa.nome)}</b><p class="sm mut" style="margin:2px 0 8px">Cartão da festa · vale nas barracas</p>${qr(r.codigo,220)}<p class="b" style="letter-spacing:1px;margin:8px 0 0">${esc(r.codigo)}</p></div>
+  <p class="mut">${r.novo?'Cartão novo com':'Recarga feita. Saldo do cartão:'} ${R$(+r.saldo)}${r.novo?' de saldo':''}. Quem tiver o cartão pode gastar o saldo, então entregue na mão do cliente.</p>${r.novo?`<button class="btn sec" data-a="imprimir">${ic('ticket')}Imprimir cartão</button>`:''}`;
+ else if(r.destino==='item')corpo=`<p class="mut">Retirar na barraca ${esc(r.barraca)}</p><div class="senha" style="font-size:76px">${esc(r.senha)}</div><div class="card" style="text-align:left">${(r.itens||[]).map(i=>`<div class="kv"><span>${i.qtd}x ${esc(i.nome)}</span></div>`).join('')}</div><p class="sm mut">Diga a senha ao cliente. A barraca entrega quando ficar pronto.</p>`;
+ else if(r.destino==='kit')corpo=`<div class="card center imprimir"><b>${esc(r.kit)}</b>${qr(r.codigo,200)}<p class="b" style="margin:8px 0 0">${esc(r.codigo)}</p><p class="sm mut" style="margin:4px 0 0">${esc(r.entrega)}</p></div><button class="btn sec" data-a="imprimir">${ic('ticket')}Imprimir voucher</button>`;
+ return head('Pronto','')+`<main style="text-align:center"><div style="width:90px;height:90px;border-radius:50%;background:var(--a);color:#fff;display:grid;place-items:center;margin:6px auto">${ic('check','width:50px;height:50px;stroke-width:3')}</div>${corpo}
+ <button class="btn" data-a="cxNovo">Atender o próximo</button><button class="btn sec" data-a="tab" data-v="oCaixa">Voltar ao caixa</button></main>`};
+
+/* ---------- carteira do visitante e cartão na barraca ---------- */
+V.vMeuQR=()=>{setA('#0b7a4b');return head('Meu QR para o caixa',esc(E.festa.nome))+`<main style="text-align:center"><div class="card center">${qr(R.p.code,240)}</div>
+ <p class="mut">Mostre este QR no caixa da festa para carregar crédito em dinheiro, Pix ou cartão. O valor cai na sua carteira na hora.</p></main>`};
+V.bCartao=()=>{setA('#2453c7');const b=Bx(BAR);const c=cart['bc']||{};const its=vendaveis(b);const tot=its.reduce((s,p)=>s+(c[p.id]||0)*p.preco,0);
+ return bHead('Cobrar no cartão da festa')+`<main><p class="sm" style="margin:0;color:var(--claro)">Para quem não tem celular. Escolha os itens e leia o QR do cartão.</p><div class="list">${its.map(p=>`<div class="it"><div class="tx"><b>${esc(p.nome)}</b><span class="price" style="color:var(--a)">${R$(p.preco)}</span></div><div class="qty">${c[p.id]?`<button data-a="qtd" data-b="bc" data-p="${p.id}" data-n="-1" aria-label="Tirar um">${ic('minus')}</button><b>${c[p.id]}</b>`:''}<button class="p" data-a="qtd" data-b="bc" data-p="${p.id}" data-n="1" aria-label="Pôr mais um">${ic('plus')}</button></div></div>`).join('')||'<div class="card center mut">Esta barraca ainda não tem preços.</div>'}</div></main>
+ <div class="sticky" style="bottom:calc(76px + env(safe-area-inset-bottom))"><button class="btn" data-a="go" data-v="bCartaoLer" ${tot?'':'disabled'}>${ic('scan')}Ler cartão e cobrar ${R$(tot)}</button></div>${bTabs('bCartao')}`};
+V.bCartaoLer=()=>{setA('#2453c7');return head('Ler o cartão da festa','')+`<main>${leitor('cartao','Ou digite o código do cartão')}</main>`};
+V.bCartaoOk=()=>{const r=R.p.r;setA('#0b7a4b');return head('Cobrado · pode entregar','Senha '+esc(r.senha))+`<main style="text-align:center">
+ <div style="width:90px;height:90px;border-radius:50%;background:var(--a);color:#fff;display:grid;place-items:center;margin:6px auto">${ic('check','width:50px;height:50px;stroke-width:3')}</div>
+ <div class="card" style="text-align:left">${(r.itens||[]).map(i=>`<div class="kv"><span class="b" style="font-size:19px">${i.qtd}x ${esc(i.nome)}</span></div>`).join('')}<div class="kv"><span>Cobrado</span><b>${R$(+r.total)}</b></div><div class="kv"><span>Saldo do cartão</span><b>${R$(+r.saldo)}</b></div></div>
+ <button class="btn" data-a="tab" data-v="bCartao">Próxima venda</button></main>`};
 
 /* ---------- CELULAR DA BARRACA ---------- */
 V.bEntrar=()=>{setA(AREA.barraca);const minhas=LISTA.filter(f=>f.papel==='barraca'||f.papel==='organizador');
@@ -618,7 +703,7 @@ V.bAguarda=()=>{setA(AREA.barraca);const b=Bx(E.me.barraca_id);
 V.bEscolhe=()=>{setA(AREA.barraca);const f=festa();
  return head('Qual barraca?',esc(f.nome)+' · você é organizador')+`<main><div class="list">${f.barracas.map(b=>`<button class="it" data-a="usarBarraca" data-id="${b.id}"><div class="ico">${ic(b.icone)}</div><div class="tx"><b>${esc(b.nome)}</b><span>${b.fila} na fila</span></div>${ic('right')}</button>`).join('')}</div></main>`};
 
-const bTabs=on=>`<nav class="tabs" style="--n:3">${[['bFila','Fila','receipt','#b83226'],['bLer','Ler QR','scan','#1e6fb8'],['bEquipe','Equipe','users','#0E7490']].map(([v,l,i,c])=>`<button class="${on===v?'on':''}" style="--c:${c}" data-a="tab" data-v="${v}"><span class="md">${ic(i)}</span>${l}</button>`).join('')}</nav>`;
+const bTabs=on=>`<nav class="tabs" style="--n:4">${[['bFila','Fila','receipt','#b83226'],['bLer','Ler QR','scan','#1e6fb8'],['bCartao','Cartão','card','#2453c7'],['bEquipe','Equipe','users','#0E7490']].map(([v,l,i,c])=>`<button class="${on===v?'on':''}" style="--c:${c}" data-a="tab" data-v="${v}"><span class="md">${ic(i)}</span>${l}</button>`).join('')}</nav>`;
 const bHead=t=>{const b=Bx(BAR);return head(esc(b.nome),esc(E.me.nome)+' · '+t,true,`<span class="bk" aria-label="${NET?'Com internet':'Sem internet'}">${ic(NET?'wifi':'wifioff')}</span>`)+(NET?'':`<div style="padding:12px 14px 0"><div class="banner off">${ic('wifioff')}<div>Sem internet. Dá para continuar lendo QR e entregando pedidos já pagos. Tudo sincroniza quando o sinal voltar.</div></div></div>`)};
 const pedBar=()=>E.pedidos.filter(o=>o.barracaId===BAR);
 V.bFila=()=>{setA(AREA.barraca);const ps=pedBar();
@@ -730,6 +815,26 @@ const A={
  pixPago:async()=>{const r=await rpc('ft_pix_simular',{p_pix:R.p.id});await pixFim(R.p,r)},
  qtd:(d)=>{const c=cart[d.b]=cart[d.b]||{};c[d.p]=Math.max(0,(c[d.p]||0)+ +d.n);if(!c[d.p])delete c[d.p];draw()},
  enviar:(d)=>enviarPedido(d.id),
+ cxNovo:()=>{cx={};delete cart['cx'];H=H.slice(0,2);H.push({v:'oCaixa',p:{}});R={v:'oCx1',p:{}};draw(true)},
+ cxDestino:(d)=>{cx={destino:d.k};delete cart['cx'];go('oCx2')},
+ cxBarraca:(d)=>{cx.barraca=d.id;delete cart['cx'];draw()},
+ cxKit:(d)=>{cx.kit=d.id;draw()},
+ cxValor:(d)=>{cx.valor=+d.n;cx.valorTxt='';draw()},
+ cxForma:(d)=>{cx.forma=d.k;const n=document.getElementById('cxn');if(['cliente','cartao'].includes(cx.destino))return go('oCxLer');return A.cxEnviar()},
+ cxEnviar:async()=>{const dados=cx.destino==='item'?{barraca:cx.barraca,itens:vendaveis(Bx(cx.barraca)).filter(p=>(cart['cx']||{})[p.id]).map(p=>({produto_id:p.id,qtd:cart['cx'][p.id]}))}:cx.destino==='kit'?{kit:cx.kit}:cx.destino==='cartao_novo'?{nome:cx.nome||''}:{};
+  cx.chave=cx.chave||chave();
+  const r=await rpc('ft_caixa_iniciar',{p_festa:FID,p_forma:cx.forma,p_destino:cx.destino,p_alvo:cx.alvo||null,p_valor:cxTotal(),p_dados:dados,p_chave:cx.chave});
+  CXT=0;if(r.status==='aprovado'){await carregar(FID);H=H.slice(0,2);H.push({v:'oCaixa',p:{}});R={v:'oCxOk',p:{r:r.resultado,valor:r.valor}};cx={};delete cart['cx'];draw(true);return}
+  H=H.slice(0,2);H.push({v:'oCaixa',p:{}});R={v:'oCxAguarda',p:{id:r.id,valor:r.valor,forma:r.forma,destino:r.destino,automatico:r.automatico,modo:r.modo}};draw(true);if(r.automatico)esperarCx()},
+ cxAbrir:(d)=>go('oCxAguarda',{id:d.id,valor:d.n,forma:d.f,destino:d.d,automatico:false}),
+ cxConfirmar:async()=>{const p=R.p;const res=await rpc('ft_caixa_confirmar',{p_op:p.id});CXT=0;cx={};delete cart['cx'];await carregar(FID);H=H.slice(0,2);H.push({v:'oCaixa',p:{}});R={v:'oCxOk',p:{r:res,valor:p.valor}};draw(true)},
+ cxCancelar:async()=>{if(!confirm('Cancelar esta cobrança? Nada foi liberado.'))return;await rpc('ft_caixa_cancelar',{p_op:R.p.id});CXT=0;cx={};toast(`${ic('x')}<b>Cobrança cancelada</b>`,'info');home('oCaixa',{},H.slice(0,2))},
+ pixConferir:async(d)=>{await rpc('ft_pix_conferir',{p_pix:d.id});CXT=0;await atualizarCx(true);toast(`${ic('check')}<b>Pix confirmado. O crédito entrou para o cliente.</b>`);draw()},
+ imprimir:()=>window.print(),
+ meuQR:async()=>{const code=await rpc('ft_meu_qr',{p_festa:FID});go('vMeuQR',{code})},
+ cartaoCredito:()=>abrirPix('credito',{valor:tmp.valor},'Crédito para '+E.festa.nome,{},'cartao'),
+ escolherProv:async(d)=>{if(d.k==='manual'){tmp.rcv='manual';draw();return}await rpc('ft_receber_provedor',{p_festa:FID,p_provedor:d.k,p_chave_pix:null});tmp.rcv=null;R.p.r=await rpc('ft_receber_estado',{p_festa:FID});draw()},
+ salvarChave:async()=>{const v=document.getElementById('chpix').value.trim();await rpc('ft_receber_provedor',{p_festa:FID,p_provedor:'manual',p_chave_pix:v});tmp.rcv=null;R.p.r=await rpc('ft_receber_estado',{p_festa:FID});await carregar(FID);toast(`${ic('check')}<b>Chave Pix salva</b>`);draw()},
  abrirReceber:async()=>{let r={};try{r=await rpc('ft_receber_estado',{p_festa:FID})}catch(e){}go('oReceber',{r})},
  temConta:async()=>{await rpc('ft_receber_tem_conta',{p_festa:FID,p_tem:true});R.p.r=await rpc('ft_receber_estado',{p_festa:FID});draw()},
  conectarMP:()=>{const r=R.p.r;if(!r.client_id||!r.estado)return;location.href='https://auth.mercadopago.com/authorization?client_id='+encodeURIComponent(r.client_id)+'&response_type=code&platform_id=mp&state='+encodeURIComponent(r.estado)+'&redirect_uri='+encodeURIComponent(r.redirect)},
@@ -777,18 +882,25 @@ async function enviarPedido(bid){const b=Bx(bid);const itens=carrinho(b).map(x=>
  const ck='ped'+bid+JSON.stringify(itens);CH[ck]=CH[ck]||chave();
  const id=await rpc('ft_fazer_pedido',{p_festa:FID,p_barraca:bid,p_itens:itens,p_chave:CH[ck]});delete CH[ck];delete cart[bid];await carregar(FID);
  H=H.slice(0,2);H.push({v:'vHome',p:{}});R={v:'vSenha',p:{id}};draw(true)}
-async function abrirPix(fim,dados,titulo,extra={}){const ck='pix'+fim+JSON.stringify(dados);CH[ck]=CH[ck]||chave();
- const c=await rpc('ft_pix_criar',{p_festa:FID,p_fim:fim,p_dados:dados,p_chave:CH[ck]});
- go('pix',{...extra,id:c.id,valor:+c.valor,txid:c.txid,expira:c.expira_em,modo:c.modo,fim,titulo,ck});if(c.modo==='real')esperarPix()}
+async function abrirPix(fim,dados,titulo,extra={},forma='pix'){const ck=forma+fim+JSON.stringify(dados);CH[ck]=CH[ck]||chave();
+ const c=await rpc('ft_cobranca_criar',{p_festa:FID,p_fim:fim,p_dados:dados,p_chave:CH[ck],p_forma:forma});
+ go('pix',{...extra,id:c.id,valor:+c.valor,txid:c.txid,expira:c.expira_em,modo:c.modo,forma:c.forma||forma,manual:!!c.manual,chave_pix:c.chave_pix,fim,titulo,ck});if(c.modo==='real'||c.manual)esperarPix()}
 async function pixFim(p,r){delete CH[p.ck];if(r.aviso)toast(`${ic('clock')}<div>${esc(r.aviso)}</div>`,'info');
  if(r.fim==='credito'){tmp={};await carregar(FID);home('ok',{titulo:R$(p.valor)+' liberados',sub:'Seu crédito agora é '+R$(+r.saldo)+'. Vale em qualquer barraca.',cor:'#0b7a4b'},H.slice(0,2))}
  else if(r.fim==='pedido'){if(p.b)delete cart[p.b];await carregar(FID);H=H.slice(0,2);H.push({v:'vHome',p:{}});R={v:'vSenha',p:{id:r.pedido_id}};draw(true)}
  else if(r.fim==='kit'){await carregar(FID);H=H.slice(0,2);H.push({v:'vHome',p:{}});R={v:'vVoucher',p:{id:r.voucher_id}};draw(true)}}
-let pixTimer=null;
+let pixTimer=null,cxTimer=null;
+function esperarCx(){clearTimeout(cxTimer);cxTimer=setTimeout(async()=>{if(!R||R.v!=='oCxAguarda')return;
+ try{const s=await rpc('ft_caixa_status',{p_op:R.p.id});if(s.status==='aprovado'){const p=R.p;cx={};await carregar(FID);R={v:'oCxOk',p:{r:s.resultado,valor:p.valor}};draw(true);return}if(s.status==='cancelado')return}catch(e){}
+ esperarCx()},3000)}
 function esperarPix(){clearTimeout(pixTimer);pixTimer=setTimeout(async()=>{if(!R||R.v!=='pix')return;
  try{const s=await rpc('ft_pix_status',{p_pix:R.p.id});if(s.status==='pago')return pixFim(R.p,s.resultado);if(s.status==='expirado'){toast(`${ic('clock')}<div>A cobrança venceu. Gere outra.</div>`,'info');return}}catch(e){}
  esperarPix()},3000)}
 async function conferir(alvo,ref){
+ if(alvo==='carteira'){const q=await rpc('ft_ler_carteira',{p_festa:FID,p_codigo:ref});cx.destino=q.tipo==='cartao'?'cartao':'cliente';cx.alvo=String(ref).trim().toUpperCase();go('oCxQuem',{q});return}
+ if(alvo==='cartao'){const b=Bx(BAR);const c=cart['bc']||{};const its=vendaveis(b).filter(p=>c[p.id]).map(p=>({produto_id:p.id,qtd:c[p.id]}));
+  const ck='bc'+String(ref).trim().toUpperCase()+JSON.stringify(its);CH[ck]=CH[ck]||chave();
+  const r=await rpc('ft_cobrar_cartao',{p_barraca:BAR,p_itens:its,p_codigo:ref,p_chave:CH[ck]});delete CH[ck];delete cart['bc'];await carregar(FID);H=H.slice(0,2);R={v:'bCartaoOk',p:{r}};draw(true);return}
  if(alvo==='voucher'){const r=await rpc('ft_usar_voucher',{p_festa:FID,p_codigo:ref});if(r.res==='nao')r.codigo=ref;go('oVoucherRes',{r})}
  else{const r=NET?await rpc('ft_ler_pedido',{p_festa:FID,p_barraca:BAR,p_ref:ref}):lerLocal(ref);go('bRes',{r})}
 }
@@ -796,7 +908,9 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]'
  busy=true;const old=el.style.opacity;el.style.opacity='.6';
  try{await a({...el.dataset})}catch(err){erro(err)}finally{busy=false;el.style.opacity=old}});
 document.addEventListener('input',e=>{const el=e.target;
- if(el.id==='vl'){tmp.valorTxt=el.value;tmp.valor=num(el.value);const b=document.querySelector('[data-a=pixCredito]');if(b){b.disabled=!(tmp.valor>=5);b.innerHTML=ic('pix')+'Pagar '+R$(tmp.valor)+' no Pix'}const bg=document.getElementById('vv');if(bg)bg.textContent=R$(tmp.valor);document.querySelectorAll('[data-a=valor]').forEach(x=>x.classList.add('sec'))}
+ if(el.id==='cxv'){cx.valorTxt=el.value;cx.valor=num(el.value);const b=document.getElementById('cxseg');if(b){b.disabled=!(cx.valor>0);b.textContent='Continuar · '+R$(cx.valor)}const bg=document.getElementById('cxvv');if(bg)bg.textContent=R$(cx.valor);document.querySelectorAll('[data-a=cxValor]').forEach(x=>x.classList.add('sec'))}
+ if(el.id==='cxn'){cx.nome=el.value}
+ if(el.id==='vl'){tmp.valorTxt=el.value;tmp.valor=num(el.value);const b=document.querySelector('[data-a=pixCredito]');if(b){b.disabled=!(tmp.valor>=5);b.innerHTML=ic('pix')+'Pagar '+R$(tmp.valor)+' no Pix'}const bc=document.querySelector('[data-a=cartaoCredito]');if(bc){bc.disabled=!(tmp.valor>=5);bc.innerHTML=ic('card')+'Pagar '+R$(tmp.valor)+' no cartão'}const bg=document.getElementById('vv');if(bg)bg.textContent=R$(tmp.valor);document.querySelectorAll('[data-a=valor]').forEach(x=>x.classList.add('sec'))}
  if(el.dataset.w){wiz[el.dataset.w]=el.value;const h=document.querySelector('.hero');if(h){h.querySelector('h1').textContent=wiz.nome||'Nome da festa';h.querySelector('p').textContent=wiz.local||'Local';const q=document.getElementById('hpq');if(q)q.textContent=(wiz.data?dataBR(wiz.data):'Data')+' · '+(wiz.hora||'Horário')}}
  if(el.dataset.preco){const [b,p]=el.dataset.preco.split(':').map(Number);wiz.barracas[b].produtos[p].preco=num(el.value)}
 });
