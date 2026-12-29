@@ -326,7 +326,7 @@ function toast(html,cls=''){const el=document.getElementById('toast');el.innerHT
 const erro=e=>toast(`${ic('x','width:26px;height:26px')}<div><b>Não deu certo</b><br><span class="sm">${esc(e.message||e)}</span></div>`,'info');
 
 const head=(t,sub='',bk=true,extra='')=>`<header class="hd"><div class="row">${bk?`<button class="bk" data-a="back" aria-label="Voltar">${ic('back')}</button>`:''}<div style="flex:1"><h1>${t}</h1>${sub?`<p>${sub}</p>`:''}</div>${extra}</div></header>`;
-const AREA={painel:'#0E7490',obarracas:'#d9540c',caixa:'#0b7a4b',portaria:'#a86b00',mais:'#5d6b7a',barraca:'#b83226'};
+const AREA={receber:'#2453c7',painel:'#0E7490',obarracas:'#d9540c',caixa:'#0b7a4b',portaria:'#a86b00',mais:'#5d6b7a',barraca:'#b83226'};
 function setA(c){document.getElementById('app').style.setProperty('--a',c);document.querySelector('meta[name=theme-color]').content=c}
 const nomeUser=()=>USER?(USER.user_metadata?.full_name||USER.user_metadata?.name||USER.email||''):'';
 const flags=()=>`<svg class="flags" viewBox="0 0 480 52" preserveAspectRatio="none" aria-hidden="true"><path d="M0 6 Q120 26 240 8 T480 6" fill="none" stroke="rgba(255,226,160,.55)" stroke-width="2"/>${Array.from({length:16},(_,i)=>{const x=i*30+8,y=6+(i%8<4?i%4*3.5:(4-i%4)*3.5);const c=['#ffb81c','#f06414','#d63a2f','#1e6fb8','#12a15c'][i%5];return `<path d="M${x} ${y} L${x+22} ${y} L${x+11} ${y+22} Z" fill="${c}"/>`}).join('')}</svg>`;
@@ -568,6 +568,7 @@ V.oVoucherRes=()=>{const r=R.p.r;const ok=r.res==='ok';setA(ok?'#0b7a4b':'#c8321
 
 V.oMais=()=>{const f=festa();setA(AREA.mais);const link=linkFesta(E.festa.codigo);
  return head('Mais',esc(f.nome),true)+`<main>
+ <button class="it" style="--a:${AREA.receber}" data-a="abrirReceber"><div class="ico">${ic('cash')}</div><div class="tx"><b>Recebimentos</b><span>Conta que recebe o Pix e o cartão da festa</span></div>${ic('right')}</button>
  <div class="card center"><b>Link dos visitantes</b>${qr(link,150)}<p class="b sm" style="margin:8px 0;word-break:break-all">${esc(link)}</p><div class="grid2"><button class="btn sec" data-a="copiar" data-t="${esc(link)}">${ic('copy')}Copiar</button><button class="btn sec" data-a="compart" data-t="${esc(link)}" data-n="${esc(f.nome)}">${ic('share')}Enviar</button></div></div>
  <div class="card"><b style="font-size:18px">Kits antecipados</b>${f.kits.map(k=>`<div class="kv"><span>${esc(k.nome)}<br><span class="sm mut">${esc(k.descricao||'')}</span></span><b class="nw">${R$(k.preco)}</b></div>`).join('')||'<p class="mut sm">Nenhum kit.</p>'}
  <label class="lb" for="kn" style="display:block;margin-top:10px">Novo kit</label>
@@ -576,6 +577,21 @@ V.oMais=()=>{const f=festa();setA(AREA.mais);const link=linkFesta(E.festa.codigo
  <button class="btn sec" data-a="duplicar">${ic('duplicate')}Duplicar festa para o ano que vem</button>
  <h2>Quem fez o quê</h2>
  <div class="card">${E.atividades.slice(0,25).map(l=>`<div class="kv"><span><b>${esc(l.quem)}</b><br><span class="sm">${esc(l.acao)}</span></span><span class="sm mut" style="white-space:nowrap">${new Date(l.t).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})} ${hhmm(l.t)}</span></div>`).join('')||'<p class="mut" style="margin:0">Nada registrado ainda.</p>'}</div>
+</main>${orgTabs('oMais')}`};
+
+V.oReceber=()=>{setA(AREA.receber);const r=R.p.r||{};const ok=r.status==='conectado'||r.status==='teste_ok';const liga=!!r.client_id;
+ const passo=(n,feito,titulo,txt,botao)=>`<div class="card" style="border-left:6px solid ${feito?'#0b7a4b':'var(--a)'}"><div style="display:flex;gap:12px;align-items:flex-start">
+  <div style="width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:${feito?'#0b7a4b':'var(--a)'}">${feito?ic('check','width:20px;height:20px'):n}</div>
+  <div style="flex:1"><b style="font-size:18px">${titulo}</b><p class="sm mut" style="margin:4px 0 10px">${txt}</p>${botao||''}</div></div></div>`;
+ return head('Recebimentos','O dinheiro cai direto na conta da festa')+`<main>
+ <div class="card tint"><b>Como funciona</b><p class="sm" style="margin:6px 0 0">Visitantes pagam com Pix, cartão de crédito ou débito. O valor cai direto na conta Mercado Pago da festa, sem passar por ninguém. O Pix entra na hora; o cartão segue o prazo escolhido na sua conta Mercado Pago.</p></div>
+ ${passo(1,r.tem_conta||ok,'Tenha uma conta Mercado Pago','Pode ser a conta de quem organiza (CPF) ou da igreja, clube ou associação (CNPJ). Se ainda não tem, baixe o app Mercado Pago e abra a conta grátis.',
+   ok?'':`<div class="grid2"><a class="btn sec" style="min-height:48px;font-size:16px" href="https://www.mercadopago.com.br" target="_blank" rel="noopener">${ic('link')}Abrir o Mercado Pago</a><button class="btn" style="min-height:48px;font-size:16px" data-a="temConta" ${r.tem_conta?'disabled':''}>${ic('check')}${r.tem_conta?'Já tenho':'Já tenho conta'}</button></div>`)}
+ ${passo(2,ok,'Conecte a conta ao Mais Festa',ok?`Conectada${r.conta_nome?': '+esc(r.conta_nome):''}. Você entrou no Mercado Pago e autorizou; o Mais Festa nunca vê a sua senha.`:'Toque no botão, entre na sua conta Mercado Pago e toque em Autorizar. Você volta para cá sozinho.',
+   ok?`<button class="mini" style="--a:#5d6b7a" data-a="desconectar">${ic('trash')}Desconectar</button>`:(liga?`<button class="btn" data-a="conectarMP" ${r.tem_conta?'':'disabled'}>${ic('lock')}Conectar Mercado Pago</button>`:`<div class="banner off">${ic('clock')}<div>A conexão com o Mercado Pago ainda está sendo ativada no Mais Festa. Assim que estiver pronta, este botão aparece aqui.</div></div>`))}
+ ${passo(3,r.status==='teste_ok','Faça um Pix de teste','Com a conta conectada, gere um Pix de R$ 1,00 e pague do seu banco para ver o dinheiro cair.',
+   ok?`<button class="btn sec" disabled>${ic('pix')}Pix de teste de R$ 1,00</button><p class="sm mut" style="margin:6px 0 0">Disponível quando o modo de teste do Mercado Pago estiver ligado.</p>`:'')}
+ <p class="note">${ic('lock','width:18px;height:18px')}Para desligar, toque em Desconectar aqui ou remova o Mais Festa em Aplicações conectadas, no app Mercado Pago.</p>
 </main>${orgTabs('oMais')}`};
 
 /* ---------- CELULAR DA BARRACA ---------- */
@@ -714,6 +730,10 @@ const A={
  pixPago:async()=>{const r=await rpc('ft_pix_simular',{p_pix:R.p.id});await pixFim(R.p,r)},
  qtd:(d)=>{const c=cart[d.b]=cart[d.b]||{};c[d.p]=Math.max(0,(c[d.p]||0)+ +d.n);if(!c[d.p])delete c[d.p];draw()},
  enviar:(d)=>enviarPedido(d.id),
+ abrirReceber:async()=>{let r={};try{r=await rpc('ft_receber_estado',{p_festa:FID})}catch(e){}go('oReceber',{r})},
+ temConta:async()=>{await rpc('ft_receber_tem_conta',{p_festa:FID,p_tem:true});R.p.r=await rpc('ft_receber_estado',{p_festa:FID});draw()},
+ conectarMP:()=>{const r=R.p.r;if(!r.client_id||!r.estado)return;location.href='https://auth.mercadopago.com/authorization?client_id='+encodeURIComponent(r.client_id)+'&response_type=code&platform_id=mp&state='+encodeURIComponent(r.estado)+'&redirect_uri='+encodeURIComponent(r.redirect)},
+ desconectar:async()=>{if(!confirm('Desconectar a conta que recebe o dinheiro desta festa?'))return;await rpc('ft_receber_desconectar',{p_festa:FID});R.p.r=await rpc('ft_receber_estado',{p_festa:FID});draw()},
  kitSaldo:async(d)=>{const ck='kit'+d.id;CH[ck]=CH[ck]||chave();const id=await rpc('ft_comprar_kit',{p_festa:FID,p_kit:d.id,p_chave:CH[ck]});delete CH[ck];await carregar(FID);H=H.slice(0,2);H.push({v:'vHome',p:{}});R={v:'vVoucher',p:{id}};draw(true)},
  sobra:async()=>{await rpc('ft_pedir_sobra',{p_festa:FID});await carregar(FID);draw()},
  copiar:async(d)=>{try{await navigator.clipboard.writeText(d.t)}catch(e){}toast(`${ic('copy')}<div><b>Copiado</b><br><span class="sm">${esc(d.t)}</span></div>`,'info')},
