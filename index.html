@@ -276,6 +276,8 @@ const LOGOS=['igreja','cruz','pomba','moto','carro','estrela','bandeira','foguei
 const SBU='https://ibfghedgyxvyredykluq.supabase.co';
 const SBK='sb_publishable_aYmNNwzu9n2yQLRIwsvbBg_QE56XdsK';
 let SB=null,USER=null,LISTA=[],E=null,FID=null,BAR=null,NET=navigator.onLine!==false,busy=false;
+const chave=()=>(crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16)));
+const CH={};
 async function rpc(fn,args={}){
  const {data,error}=await SB.rpc(fn,args);
  if(error){const m=String(error.message||'');throw new Error(/Failed to fetch|NetworkError|network/i.test(m)?'Sem internet agora. Tente de novo.':m)}
@@ -393,9 +395,9 @@ V.pix=()=>{setA('#0b7a4b');const p=R.p;
  <div class="card center"><div class="mut sm b">Valor</div><div class="big" style="color:var(--a)">${R$(p.valor)}</div>
   <div style="margin:14px auto;width:200px;height:200px;border-radius:16px;border:3px dashed var(--line);display:grid;place-items:center;color:var(--mut);padding:16px">${ic('pix','width:44px;height:44px')}<span class="sm">O QR do Pix aparece aqui quando o pagamento for ligado</span></div>
  </div>
- <div class="banner off">${ic('clock')}<div>Fase de teste: o Pix ainda é simulado e nenhum dinheiro é cobrado. O botão abaixo faz o papel do banco confirmando o pagamento.</div></div>
- <p class="note">${ic('lock','width:18px;height:18px')}No app pronto, a cobrança é identificada e o dinheiro vai direto para a conta da festa.</p>
-</main><div class="sticky"><button class="btn ok" data-a="pixPago">${ic('check')}Confirmar pagamento (teste)</button></div>`};
+ ${p.modo==='real'?`<div class="banner">${ic('clock')}<div>Aguardando a confirmação do banco. O crédito entra sozinho quando o pagamento for confirmado.</div></div>`:`<div class="banner off">${ic('clock')}<div>Fase de teste: o Pix ainda é simulado e nenhum dinheiro é cobrado. O botão abaixo faz o papel do banco confirmando o pagamento.</div></div>`}
+ <p class="note">${ic('lock','width:18px;height:18px')}Cobrança ${esc((p.txid||'').slice(-6))} · vale até ${new Date(p.expira).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}. O valor é calculado pelo servidor e o crédito só entra com o pagamento confirmado.</p>
+</main>${p.modo==='real'?'':`<div class="sticky"><button class="btn ok" data-a="pixPago">${ic('check')}Confirmar pagamento (teste)</button></div>`}`};
 
 V.ok=()=>{setA(R.p.cor||'#0b7a4b');return `<main style="justify-content:center;min-height:100dvh;text-align:center;gap:14px">
  <div style="width:96px;height:96px;border-radius:50%;background:var(--a);color:#fff;display:grid;place-items:center;margin:0 auto">${ic('check','width:54px;height:54px;stroke-width:3')}</div>
@@ -706,16 +708,13 @@ const A={
  entrarCodigo:async()=>{const c=document.getElementById('cf').value.trim();if(!c)return;const fid=await rpc('ft_entrar_visitante',{p_codigo:c,p_nome:''});await listar();await abrirVisitante(fid)},
  sair:()=>home('vEntrar',{},[{v:'start',p:{}}]),
  valor:(d)=>{tmp.valor=+d.n;tmp.valorTxt='';draw()},
- pixCredito:()=>go('pix',{valor:tmp.valor,titulo:'Crédito para '+E.festa.nome,fim:'credito'}),
- pixAvulso:(d)=>{const b=Bx(d.id);const tot=carrinho(b).reduce((s,x)=>s+x.q*x.p.preco,0);go('pix',{valor:tot,titulo:'Pedido da barraca '+b.nome,fim:'avulso',b:b.id})},
- kitPix:(d)=>{const k=E.kits.find(x=>x.id===d.id);go('pix',{valor:k.preco,titulo:k.nome,fim:'kit',k:k.id})},
- pixPago:async()=>{const p=R.p;
-  if(p.fim==='credito'){const s=await rpc('ft_carregar_credito',{p_festa:FID,p_valor:p.valor});tmp={};await carregar(FID);home('ok',{titulo:R$(p.valor)+' liberados',sub:'Seu crédito agora é '+R$(+s)+'. Vale em qualquer barraca.',cor:'#0b7a4b'},H.slice(0,2))}
-  else if(p.fim==='avulso'){await enviarPedido(p.b,'pix')}
-  else if(p.fim==='kit'){const id=await rpc('ft_comprar_kit',{p_festa:FID,p_kit:p.k,p_pago:'pix'});await carregar(FID);H=H.slice(0,2);H.push({v:'vHome',p:{}});R={v:'vVoucher',p:{id}};draw(true)}},
+ pixCredito:()=>abrirPix('credito',{valor:tmp.valor},'Crédito para '+E.festa.nome),
+ pixAvulso:(d)=>{const b=Bx(d.id);return abrirPix('pedido',{barraca:b.id,itens:carrinho(b).map(x=>({produto_id:x.p.id,qtd:x.q}))},'Pedido da barraca '+b.nome,{b:b.id})},
+ kitPix:(d)=>{const k=E.kits.find(x=>x.id===d.id);return abrirPix('kit',{kit:k.id},k.nome)},
+ pixPago:async()=>{const r=await rpc('ft_pix_simular',{p_pix:R.p.id});await pixFim(R.p,r)},
  qtd:(d)=>{const c=cart[d.b]=cart[d.b]||{};c[d.p]=Math.max(0,(c[d.p]||0)+ +d.n);if(!c[d.p])delete c[d.p];draw()},
- enviar:(d)=>enviarPedido(d.id,'saldo'),
- kitSaldo:async(d)=>{const id=await rpc('ft_comprar_kit',{p_festa:FID,p_kit:d.id,p_pago:'saldo'});await carregar(FID);H=H.slice(0,2);H.push({v:'vHome',p:{}});R={v:'vVoucher',p:{id}};draw(true)},
+ enviar:(d)=>enviarPedido(d.id),
+ kitSaldo:async(d)=>{const ck='kit'+d.id;CH[ck]=CH[ck]||chave();const id=await rpc('ft_comprar_kit',{p_festa:FID,p_kit:d.id,p_chave:CH[ck]});delete CH[ck];await carregar(FID);H=H.slice(0,2);H.push({v:'vHome',p:{}});R={v:'vVoucher',p:{id}};draw(true)},
  sobra:async()=>{await rpc('ft_pedir_sobra',{p_festa:FID});await carregar(FID);draw()},
  copiar:async(d)=>{try{await navigator.clipboard.writeText(d.t)}catch(e){}toast(`${ic('copy')}<div><b>Copiado</b><br><span class="sm">${esc(d.t)}</span></div>`,'info')},
  compart:async(d)=>{if(navigator.share){try{await navigator.share({title:d.n||'Mais Festa',text:(d.n?d.n+': ':'')+d.t,url:d.t});return}catch(e){if(e.name==='AbortError')return}}
@@ -754,9 +753,21 @@ const A={
    toast(`${ic('check','width:28px;height:28px')}<div><b>Senha ${esc(o?o.senha:'')} entregue</b><br>Baixa guardada no celular; sincroniza quando a internet voltar.</div>`);home('bFila',{},H.slice(0,2));return}
   await rpc('ft_entregar',{p_pedido:d.id});await carregar(FID);toast(`${ic('check','width:28px;height:28px')}<div><b>Senha ${esc(o?o.senha:'')} entregue</b><br>Baixa feita.</div>`);home('bFila',{},H.slice(0,2))}
 };
-async function enviarPedido(bid,pago){const b=Bx(bid);const itens=carrinho(b).map(x=>({produto_id:x.p.id,qtd:x.q}));
- const id=await rpc('ft_fazer_pedido',{p_festa:FID,p_barraca:bid,p_itens:itens,p_pago:pago});delete cart[bid];await carregar(FID);
+async function enviarPedido(bid){const b=Bx(bid);const itens=carrinho(b).map(x=>({produto_id:x.p.id,qtd:x.q}));
+ const ck='ped'+bid+JSON.stringify(itens);CH[ck]=CH[ck]||chave();
+ const id=await rpc('ft_fazer_pedido',{p_festa:FID,p_barraca:bid,p_itens:itens,p_chave:CH[ck]});delete CH[ck];delete cart[bid];await carregar(FID);
  H=H.slice(0,2);H.push({v:'vHome',p:{}});R={v:'vSenha',p:{id}};draw(true)}
+async function abrirPix(fim,dados,titulo,extra={}){const ck='pix'+fim+JSON.stringify(dados);CH[ck]=CH[ck]||chave();
+ const c=await rpc('ft_pix_criar',{p_festa:FID,p_fim:fim,p_dados:dados,p_chave:CH[ck]});
+ go('pix',{...extra,id:c.id,valor:+c.valor,txid:c.txid,expira:c.expira_em,modo:c.modo,fim,titulo,ck});if(c.modo==='real')esperarPix()}
+async function pixFim(p,r){delete CH[p.ck];if(r.aviso)toast(`${ic('clock')}<div>${esc(r.aviso)}</div>`,'info');
+ if(r.fim==='credito'){tmp={};await carregar(FID);home('ok',{titulo:R$(p.valor)+' liberados',sub:'Seu crédito agora é '+R$(+r.saldo)+'. Vale em qualquer barraca.',cor:'#0b7a4b'},H.slice(0,2))}
+ else if(r.fim==='pedido'){if(p.b)delete cart[p.b];await carregar(FID);H=H.slice(0,2);H.push({v:'vHome',p:{}});R={v:'vSenha',p:{id:r.pedido_id}};draw(true)}
+ else if(r.fim==='kit'){await carregar(FID);H=H.slice(0,2);H.push({v:'vHome',p:{}});R={v:'vVoucher',p:{id:r.voucher_id}};draw(true)}}
+let pixTimer=null;
+function esperarPix(){clearTimeout(pixTimer);pixTimer=setTimeout(async()=>{if(!R||R.v!=='pix')return;
+ try{const s=await rpc('ft_pix_status',{p_pix:R.p.id});if(s.status==='pago')return pixFim(R.p,s.resultado);if(s.status==='expirado'){toast(`${ic('clock')}<div>A cobrança venceu. Gere outra.</div>`,'info');return}}catch(e){}
+ esperarPix()},3000)}
 async function conferir(alvo,ref){
  if(alvo==='voucher'){const r=await rpc('ft_usar_voucher',{p_festa:FID,p_codigo:ref});if(r.res==='nao')r.codigo=ref;go('oVoucherRes',{r})}
  else{const r=NET?await rpc('ft_ler_pedido',{p_festa:FID,p_barraca:BAR,p_ref:ref}):lerLocal(ref);go('bRes',{r})}
