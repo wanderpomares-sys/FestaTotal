@@ -818,6 +818,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 /* ================= INÍCIO ================= */
 async function boot(){
  const q=new URLSearchParams(location.search);const f=q.get('f'),c=q.get('c');
+ if(q.get('mp'))setTimeout(()=>toast(q.get('mp')==='ok'?'Conta Mercado Pago conectada':'Não deu para conectar o Mercado Pago. Tente de novo.'),800);
  if(f)localStorage.setItem('ft_pend',JSON.stringify({t:'f',v:f}));
  if(c)localStorage.setItem('ft_pend',JSON.stringify({t:'c',v:c}));
  if(f||c)history.replaceState(null,'',location.pathname);
